@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra Yao Inter-Knot Terminal</title>
+
+    <!-- Browser Tab Icon -->
+    <link rel="icon" type="image/png" href="./favicon.png">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Audio Elements -->
+    <!-- Interaction SFX -->
+    <audio id="sfx-headpat" src="./sfx/headpat.mp3" preload="auto"></audio>
+    <audio id="sfx-reaction" src="./sfx/fah.mp3" preload="auto"></audio>
+
+    <!-- Moderation & Reaction SFX -->
+    <audio id="sfx-banned" src="./sfx/caseoh-your-banned.mp3" preload="auto"></audio>
+    <audio id="sfx-rejected" src="./sfx/i-love-i-love-her.mp3" preload="auto"></audio>
+    <audio id="sfx-blocked" src="./sfx/she-really-blocked-mer.mp3" preload="auto"></audio>
+
+    <div id="terminal-card" class="terminal-card">
+        <!-- Telemetry Header -->
+        <header class="telemetry-header">
+            <div class="tag-group">
+                <span class="label">INTENT:</span>
+                <span id="tele-intent" class="value">INITIALIZING</span>
+            </div>
+            <div class="tag-group">
+                <span class="label">GLOW:</span>
+                <span id="tele-glow" class="value">#00F0FF</span>
+            </div>
+            <div class="tag-group">
+                <span class="label">PATS:</span>
+                <span id="headpat-count" class="value">0</span>
+            </div>
+        </header>
+
+        <!-- Main Display Area -->
+        <main class="main-display">
+            <!-- Left Panel: Avatar & Interactions -->
+            <section class="avatar-section">
+                <div class="avatar-wrapper">
+                    <img id="astra-avatar" src="./emotion/cheerful.png" alt="Astra Yao" class="avatar-img">
+                </div>
+                <button id="headpat-btn" class="action-btn">Headpat ✨</button>
+            </section>
+
+            <!-- Right Panel: Dialogue & Stream Chat -->
+            <section class="dialogue-section">
+                <!-- Speech Bubble -->
+                <div class="speech-wrapper">
+                    <p id="speech-bubble" class="speech-bubble">Kon-Astra~! Welcome to the Inter-Knot terminal, Starlets!</p>
+                </div>
+
+                <!-- Inner Thought -->
+                <div class="thought-wrapper">
+                    <p id="inner-thought" class="inner-thought">[Inner Thought]: Stream telemetry locked. Ready for input!</p>
+                </div>
+
+                <!-- Simulated Stream Chat -->
+                <div class="chat-container">
+                    <span class="chat-title">LIVE STREAM CHAT</span>
+                    <ul id="chat-box" class="chat-box">
+                        <li class="chat-line">starlet_01: ASTRA YAO BEST IDOL! ✨</li>
+                        <li class="chat-line">mod_bot: 🤖 Welcome to the stream, Proxy!</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Quick Query Tags -->
+        <div class="quick-pills">
+            <button class="pill" data-query="greetings">#greetings</button>
+            <button class="pill" data-query="singing">#singing</button>
+            <button class="pill" data-query="lore">#lore</button>
+        </div>
+
+        <!-- Input Bar & Footer -->
+        <footer class="terminal-footer">
+            <div class="input-container">
+                <input type="text" id="user-input" placeholder="Type a message to Astra..." autocomplete="off">
+                <button id="send-btn" class="send-btn">Send</button>
+            </div>
+            <p class="build-credit">Build by majonecodex</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
