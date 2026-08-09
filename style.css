@@ -1,20 +1,20 @@
 /* ==========================================================================
-   Astra Yao Inter-Knot Terminal Stylesheet
+   Kana Explosion Mage Terminal Stylesheet (v1.1)
    ========================================================================== */
 
-/* --- Root Color Variables --- */
+/* --- Root Color Variables (Rebranded for Kana's Amber & Flame Theme) --- */
 :root {
-  --bg-color: #0d0f17;
-  --card-bg: #161926;
-  --card-border: #00F0FF;
-  --accent-glow: rgba(0, 240, 255, 0.25);
-  --text-main: #e2e8f0;
+  --bg-color: #0d0e12;
+  --card-bg: #181920;
+  --card-border: #FF9900;                  /* Amber Magic Stone Glow */
+  --accent-glow: rgba(255, 153, 0, 0.25);
+  --text-main: #f1f5f9;
   --text-muted: #94a3b8;
-  --bubble-bg: #1e2235;
-  --thought-bg: #141724;
-  --chat-bg: #0a0c12;
-  --pill-bg: #22273d;
-  --pill-hover: #00F0FF;
+  --bubble-bg: #222430;
+  --thought-bg: #161722;
+  --chat-bg: #0d0e14;
+  --pill-bg: #2a2d3d;
+  --pill-hover: #FF5500;                  /* Fire/Explosion Accent */
   --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
@@ -158,7 +158,7 @@ body {
   color: var(--text-muted);
   font-style: italic;
   font-size: 0.88rem;
-  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border: 1px dashed rgba(255, 153, 0, 0.2);
 }
 
 /* --- Stream Chat Box --- */
@@ -196,7 +196,7 @@ body {
 }
 
 .chat-box::-webkit-scrollbar-thumb {
-  background: var(--pill-bg);
+  background: var(--card-border);
   border-radius: 4px;
 }
 
@@ -228,7 +228,7 @@ body {
 .pill:hover {
   border-color: var(--card-border);
   color: var(--card-border);
-  background-color: rgba(0, 240, 255, 0.05);
+  background-color: rgba(255, 153, 0, 0.1);
 }
 
 /* --- Footer & Build Credit --- */
@@ -257,6 +257,7 @@ body {
 
 .input-container input:focus {
   border-color: var(--card-border);
+  box-shadow: 0 0 8px rgba(255, 153, 0, 0.2);
 }
 
 .send-btn {
@@ -271,7 +272,8 @@ body {
 }
 
 .send-btn:hover {
-  box-shadow: 0 0 10px var(--card-border);
+  background-color: #ffaa22;
+  box-shadow: 0 0 12px var(--card-border);
 }
 
 .build-credit {
@@ -280,4 +282,185 @@ body {
   color: var(--text-muted);
   letter-spacing: 0.8px;
   opacity: 0.7;
+}
+
+/* ==========================================
+   CINEMA MODE OVERLAY (Full Screen Modal)
+   ========================================== */
+
+/* Dark Backdrop to focus on video */
+.cinema-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90vw;
+  max-width: 1100px;
+  background: #0d1117;
+  border: 2px solid #ff9900;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 153, 0, 0.3);
+  z-index: 999; /* Sit on top of everything */
+}
+
+/* Hide when inactive */
+.hidden-cinema {
+  display: none !important;
+}
+
+/* Header */
+.cinema-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #ff9900;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #21262d;
+}
+
+#close-cinema-btn {
+  background: #21262d;
+  border: 1px solid #ff4444;
+  color: #ff4444;
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+#close-cinema-btn:hover {
+  background: #ff4444;
+  color: #fff;
+}
+
+/* 2-Column Grid Layout */
+.cinema-workspace {
+  display: grid;
+  grid-template-columns: 1fr 320px; /* Video takes max space, chat is fixed 320px */
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* Left Stage (Video Player) */
+.cinema-stage {
+  width: 100%;
+}
+
+.iframe-wrapper {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; /* Force 16:9 Aspect Ratio */
+  height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+  border: 1px solid #30363d;
+}
+
+.iframe-wrapper iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Right Chat & Kana Status Panel */
+.cinema-chat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kana-mini-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #161b22;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #30363d;
+}
+
+.mini-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #ff9900;
+  object-fit: cover;
+}
+
+.speech-box {
+  font-size: 0.85rem;
+  color: #e6edf3;
+  line-height: 1.3;
+}
+
+.stream-chat-box {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 10px;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+
+.chat-title {
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #8b949e;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.chat-messages-container {
+  overflow-y: auto;
+  max-height: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-messages-container p {
+  font-size: 0.82rem;
+  margin: 0;
+  color: #c9d1d9;
+}
+
+.chat-messages-container span {
+  color: #58a6ff;
+  font-weight: bold;
+}
+
+/* Input Bar */
+.cinema-input-bar {
+  display: flex;
+  gap: 6px;
+}
+
+.cinema-input-bar input {
+  flex-grow: 1;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.cinema-input-bar button {
+  background: #ff9900;
+  border: none;
+  color: #000;
+  font-weight: bold;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
 }

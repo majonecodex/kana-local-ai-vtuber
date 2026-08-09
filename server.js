@@ -1,93 +1,71 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const fs = require('fs');
-const path = require('path');
+import express from 'express';
+import path from 'path';
+import fs from 'fs/promises';
+import cors from 'cors';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+
 app.use(cors());
 app.use(express.json());
+app.use(express.static(__dirname));
 
-// Load system meta-prompt on server start
-let systemPromptConfig = {};
-try {
-  const promptPath = path.join(__dirname, 'astra-prompt.json');
-  systemPromptConfig = JSON.parse(fs.readFileSync(promptPath, 'utf8'));
-  console.log('✅ Loaded astra-prompt.json successfully.');
-} catch (err) {
-  console.warn('⚠️ Warning: Could not load astra-prompt.json:', err.message);
+async function getOfflineDatabase() {
+  try {
+    const data = await fs.readFile(path.join(__dirname, 'kana-responses.json'), 'utf-8');
+    return JSON.parse(data);
+  } catch (e) {
+    console.error('Error loading kana-responses.json:', e);
+    return null;
+  }
 }
 
-// -------------------------------------------------------------
-// 1. GEMINI API ROUTE DEFINITION
-// -------------------------------------------------------------
-app.post('/api/astra', async (req, res) => {
+// Terminal API Endpoint
+app.post('/api/kana', async (req, res) => {
   const { message } = req.body;
-  const apiKey = process.env.GEMINI_API_KEY;
+  const db = await getOfflineDatabase();
 
-  if (!apiKey) {
-    console.error("❌ GEMINI_API_KEY is missing in .env file.");
-    return res.status(500).json({ error: 'GEMINI_API_KEY is not configured in .env' });
-  }
-
-    // Change 'gemini-2.0-flash' to 'gemini-2.0-flash-lite'
-   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${apiKey}`;
-
-  const payload = {
-    systemInstruction: {
-      parts: [{ text: typeof systemPromptConfig === 'string' ? systemPromptConfig : JSON.stringify(systemPromptConfig) }]
-    },
-    contents: [
-      {
-        role: 'user',
-        parts: [{ text: message || 'Kon-Astra~!' }]
-      }
-    ],
-    generationConfig: {
-      responseMimeType: 'application/json',
-      temperature: 0.7
-    }
-  };
-
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+  if (!message || !db) {
+    return res.json({
+      reasoning: 'No query or DB unavailable',
+      intent: 'GENERAL_CHAT_RESPONSE',
+      emotion: 'happy',
+      glow_color: '#FF9900',
+      speech: 'Kon-Kana~!'
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error("❌ Gemini API Response Error:", data);
-      return res.status(response.status).json({ 
-        error: data.error?.message || 'Gemini API Error',
-        status: response.status 
-      });
-    }
-
-    if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
-      const rawText = data.candidates[0].content.parts[0].text;
-      try {
-        const parsedResponse = JSON.parse(rawText);
-        return res.json(parsedResponse);
-      } catch (parseErr) {
-        console.error("⚠️ Failed to parse response content as JSON:", rawText);
-        return res.status(500).json({ error: "Model returned invalid JSON structure.", raw: rawText });
-      }
-    }
-
-    res.status(500).json({ error: 'Invalid payload structure from Gemini', raw: data });
-  } catch (err) {
-    console.error('❌ Server Internal Error:', err);
-    res.status(500).json({ error: err.message });
   }
+
+  const query = String(message).toLowerCase();
+  
+  // Search intent_rules if available, else fallback
+  const rules = db.intent_rules || [];
+  const matchedRule = rules.find(rule => 
+    rule.keywords && rule.keywords.some(kw => query.includes(kw.toLowerCase()))
+  );
+
+  if (matchedRule) {
+    return res.json(matchedRule);
+  }
+
+  // Fallback
+  res.json({
+    reasoning: 'Fallback response triggered.',
+    intent: 'GENERAL_CHAT_FALLBACK',
+    emotion: 'playful',
+    glow_color: '#FF9900',
+    speech: `Did someone say "${message.split(' ')[0]}"? Sounds like a job for explosion magic! 💥`
+  });
 });
 
-// -------------------------------------------------------------
-// 2. SERVE STATIC FRONTEND FILES
-// -------------------------------------------------------------
-app.use(express.static(path.join(__dirname, '.')));
+// Single-page application route fallback
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🚀 Astra Terminal Server running on http://localhost:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`\n💥 Kana Terminal Server active at http://localhost:${PORT}`);
+});

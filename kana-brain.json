@@ -1,0 +1,31 @@
+{
+  "autonomous_behavior": {
+    "idle_interval_seconds": 30,
+    "idle_prompts": [
+      {
+        "trigger": "IDLE_MANA_CHECK",
+        "emotion": "playful",
+        "glow_color": "#FF9900",
+        "speech": "*Fidgets with wand* ...Chat is so quiet! Are you guys busy meditating to regain mana?",
+        "speech_ja": "チャットがおとなしいね…みんな魔力回復の瞑想中なの？",
+        "simulated_chat": ["mage_fan01: Just lurking! 🍿", "mod_bot: Chat is peaceful."]
+      },
+      {
+        "trigger": "IDLE_SPELL_PRACTICE",
+        "emotion": "excited",
+        "glow_color": "#FF5500",
+        "speech": "While chat is quiet, I'm going to polish my catalyst crystal! *rub rub*",
+        "speech_ja": "チャットが静かなうちに触媒の結晶を磨いちゃおう！",
+        "simulated_chat": ["pyro_guy: ✨ Shiny wand!"]
+      },
+      {
+        "trigger": "IDLE_SNACK_THOUGHT",
+        "emotion": "happy",
+        "glow_color": "#FF9933",
+        "speech": "Hmm... thinking about spicy ramen right now... 🍜",
+        "speech_ja": "んー…急に激辛ラーメンが食べたくなってきた…",
+        "simulated_chat": ["noodle_fan: DO IT! EAT RAMEN!"]
+      }
+    ]
+  }
+}

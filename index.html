@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Astra Yao Inter-Knot Terminal</title>
+    <title>Kana Inter-Knot Terminal v1.1</title>
 
     <!-- Browser Tab Icon -->
     <link rel="icon" type="image/png" href="./favicon.png">
@@ -12,16 +12,63 @@
 </head>
 <body>
 
+    <!-- Explosion Overlay Canvas -->
+    <canvas id="explosion-canvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999;"></canvas>
+
     <!-- Audio Elements -->
-    <!-- Interaction SFX -->
-    <audio id="sfx-headpat" src="./sfx/headpat.mp3" preload="auto"></audio>
     <audio id="sfx-reaction" src="./sfx/fah.mp3" preload="auto"></audio>
+    <audio id="sfx-explosion" src="./sfx/big-explosion.mp3" preload="auto"></audio>
 
     <!-- Moderation & Reaction SFX -->
     <audio id="sfx-banned" src="./sfx/caseoh-your-banned.mp3" preload="auto"></audio>
     <audio id="sfx-rejected" src="./sfx/i-love-i-love-her.mp3" preload="auto"></audio>
     <audio id="sfx-blocked" src="./sfx/she-really-blocked-mer.mp3" preload="auto"></audio>
+    <audio id="sfx-eng-or-span" src="./sfx/english-or-spanish.mp3" preload="auto"></audio>
 
+    <!-- Cinema Mode Player Overlay (2-Column Workspace) -->
+    <div id="cinema-modal" class="cinema-container hidden-cinema">
+        <div class="cinema-header">
+            <span>📺 Watching with Kana...</span>
+            <button id="close-cinema-btn" onclick="closeCinema()">✖ Close Cinema</button>
+        </div>
+
+        <div class="cinema-workspace">
+            <!-- Left Stage: Big YouTube Player -->
+            <div class="cinema-stage">
+                <div class="iframe-wrapper">
+                    <iframe id="youtube-player" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <!-- Right Panel: Kana Mini Avatar & Live Stream Chat -->
+            <div class="cinema-chat-panel">
+                <!-- Kana Avatar Status -->
+                <div class="kana-mini-status">
+                    <img id="kana-mini-avatar" src="./emotion/happy.webp" alt="Kana" class="mini-avatar">
+                    <div id="cinema-speech-bubble" class="speech-box">
+                        Oooh! Grab your popcorn, Mage! Let's watch this together~! 🍿✨
+                    </div>
+                </div>
+
+                <!-- Stream Chat Container -->
+                <div class="stream-chat-box" id="cinema-stream-chat">
+                    <div class="chat-title">LIVE STREAM CHAT</div>
+                    <div class="chat-messages-container" id="cinema-chat-messages">
+                        <p><span>mage_fan01:</span> MOVIE NIGHT WITH KANA! 🍿✨</p>
+                        <p><span>mod_bot:</span> ℹ️ Stream watch party active.</p>
+                    </div>
+                </div>
+
+                <!-- Cinema Chat Input -->
+                <div class="cinema-input-bar">
+                    <input type="text" id="cinema-user-input" placeholder="Chat with Kana..." autocomplete="off">
+                    <button onclick="handleCinemaSendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Terminal Card -->
     <div id="terminal-card" class="terminal-card">
         <!-- Telemetry Header -->
         <header class="telemetry-header">
@@ -31,11 +78,15 @@
             </div>
             <div class="tag-group">
                 <span class="label">GLOW:</span>
-                <span id="tele-glow" class="value">#00F0FF</span>
+                <span id="tele-glow" class="value">#FF9900</span>
             </div>
             <div class="tag-group">
                 <span class="label">PATS:</span>
                 <span id="headpat-count" class="value">0</span>
+            </div>
+            <div class="tag-controls">
+                <button id="voice-toggle-btn" class="control-btn">🔊 Voice: ON</button>
+                <button id="clear-memory-btn" class="control-btn">🧹 Clear Memory</button>
             </div>
         </header>
 
@@ -44,7 +95,7 @@
             <!-- Left Panel: Avatar & Interactions -->
             <section class="avatar-section">
                 <div class="avatar-wrapper">
-                    <img id="astra-avatar" src="./emotion/cheerful.png" alt="Astra Yao" class="avatar-img">
+                    <img id="astra-avatar" src="./emotion/happy.webp" alt="Kana" class="avatar-img">
                 </div>
                 <button id="headpat-btn" class="action-btn">Headpat ✨</button>
             </section>
@@ -53,19 +104,19 @@
             <section class="dialogue-section">
                 <!-- Speech Bubble -->
                 <div class="speech-wrapper">
-                    <p id="speech-bubble" class="speech-bubble">Kon-Astra~! Welcome to the Inter-Knot terminal, Starlets!</p>
+                    <p id="speech-bubble" class="speech-bubble">Kon-Kana~! Welcome to the Explosion Terminal, Mages!</p>
                 </div>
 
                 <!-- Inner Thought -->
                 <div class="thought-wrapper">
-                    <p id="inner-thought" class="inner-thought">[Inner Thought]: Stream telemetry locked. Ready for input!</p>
+                    <p id="inner-thought" class="inner-thought">[Inner Thought]: Amber Wand charged. Ready to cast explosive magic!</p>
                 </div>
 
                 <!-- Simulated Stream Chat -->
                 <div class="chat-container">
                     <span class="chat-title">LIVE STREAM CHAT</span>
                     <ul id="chat-box" class="chat-box">
-                        <li class="chat-line">starlet_01: ASTRA YAO BEST IDOL! ✨</li>
+                        <li class="chat-line">mage_fan01: KANA BEST EXPLOSION MAGE! 💥</li>
                         <li class="chat-line">mod_bot: 🤖 Welcome to the stream, Proxy!</li>
                     </ul>
                 </div>
@@ -75,20 +126,21 @@
         <!-- Quick Query Tags -->
         <div class="quick-pills">
             <button class="pill" data-query="greetings">#greetings</button>
-            <button class="pill" data-query="singing">#singing</button>
+            <button class="pill" data-query="magic">#magic</button>
             <button class="pill" data-query="lore">#lore</button>
+            <button class="pill" data-query="mad">#explode 💥</button>
         </div>
 
         <!-- Input Bar & Footer -->
         <footer class="terminal-footer">
             <div class="input-container">
-                <input type="text" id="user-input" placeholder="Type a message to Astra..." autocomplete="off">
+                <input type="text" id="user-input" placeholder="Type a message to Kana..." autocomplete="off">
                 <button id="send-btn" class="send-btn">Send</button>
             </div>
-            <p class="build-credit">Build by majonecodex</p>
+            <p class="build-credit">Build by majonecodex • v1.1</p>
         </footer>
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js" defer></script>
 </body>
 </html>
